@@ -6,9 +6,10 @@ A ideia é ser um guia rápido pra quando precisarmos mexer com isso futuramente
 ---
 
 ## Por que escolhi essa lib? (A Filosofia)
+A primeira blibloteca sugerida no cliqup está descontinuada e a segunda tem alguns problemas com camadas z, pelo que pude ver. Entretanto, esta terceira é basicamente a sucessora da primeira.
 
 A **pragmatic-drag-and-drop (p-d-d)** é uma biblioteca *headless*.  
-Ela é só a "lógica"; isso é meio chatinho pq nós que vamos colocar a mão na massa, MAS, em princípio isso é bom porque não teria conflito com com o Material UI.
+Ela é só a "lógica"; isso é meio chatinho porque nós que vamos fazer boa parte do trabalho, MAS, em princípio isso é bom porque não teria conflito com com o Material UI.
 
 **Vantagens defendidas pelos criadores:**
 
@@ -179,3 +180,107 @@ export const SwapList = ({ initialItems }) => {
   );
 };
 ```
+
+# Receita 3: Item com Alça de Arraste (Drag Handle) 🤏
+
+## Quando usar
+Quando o nosso card precisa ser clicável (por exemplo, ser um link ou ter botões) **E também** ser arrastável na lista.
+
+## O segredo
+O truque é usar duas refs separadas: uma para o ícone que vai servir de "pegador" e outra para a área total do card, que vai servir como alvo.
+
+---
+
+## O Peão (MachineCard.tsx com Handle)
+
+O componente agora tem um `IconButton` que é o único responsável por iniciar o arraste.  
+O resto do card fica livre para o clique do `<Link>`.
+
+```tsx
+import { Link } from 'react-router-dom';
+import { SectionContainer, SectionHeader } from '../../styled/pages';
+import { Box, Typography, IconButton } from '@mui/material';
+import type { IMachine } from '../../../@types/interfaces';
+import { useEffect, useRef, useState } from 'react';
+import {
+    draggable,
+    dropTargetForElements,
+} from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+
+interface MachineCardProps {
+    machine: IMachine;
+}
+
+export const MachineCard = ({ machine }: MachineCardProps) => {
+    // 1. Duas refs: uma pro card todo, outra só pro "pegador"
+    const cardRef = useRef<HTMLDivElement | null>(null);
+    const dragRef = useRef<HTMLButtonElement | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
+
+    useEffect(() => {
+        const dragEl = dragRef.current;
+        const cardEl = cardRef.current;
+        if (!dragEl || !cardEl) return;
+
+        // 2. `draggable` é aplicado SÓ no ícone/botão de arrastar
+        const cleanupDrag = draggable({
+            element: dragEl, // <- A ref do pegador
+            getInitialData: () => ({ machineId: machine.id }),
+            onDragStart: () => setIsDragging(true),
+            onDrop: () => setIsDragging(false),
+        });
+
+        // 3. `dropTarget` continua no card inteiro, pra facilitar soltar
+        const cleanupDrop = dropTargetForElements({
+            element: cardEl, // <- A ref do card todo
+            getData: () => ({ machineId: machine.id }),
+        });
+
+        // Boa prática: registrar as funções de limpeza pra desmontar o componente
+        return () => {
+            cleanupDrag();
+            cleanupDrop();
+        };
+    }, [machine.id]);
+
+    return (
+        // O card agora é um link navegável!
+        <Link to={`/machines/${machine.id}`}>
+            <SectionContainer
+                ref={cardRef} // A ref do card como um todo
+                sx={{ transition: 'opacity 0.2s', opacity: isDragging ? 0.4 : 1 }}
+            >
+                <SectionHeader>
+                    <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        {/* 4. O IconButton recebe a ref do "pegador" */}
+                        <IconButton
+                            ref={dragRef}
+                            size="small"
+                            sx={{ cursor: 'grab' }}
+                            // Impede que o clique no ícone propague para o Link
+                            onClick={(e) => e.preventDefault()}
+                        >
+                            <DragIndicatorIcon />
+                        </IconButton>
+                        <Typography variant="body2" color="text.secondary">
+                            {machine.name}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            {machine.type}
+                        </Typography>
+                    </Box>
+                </SectionHeader>
+            </SectionContainer>
+        </Link>
+    );
+};
+```
+
+---
+
+## Pontos-chave dessa receita
+
+1. **Separar é a chave:** Uma ref para o `draggable` (o handle) e outra para o `dropTarget` (o card).  
+2. **UX melhorada:** Agora o usuário pode clicar no card para navegar e usar a alça específica para arrastar. Fica muito mais intuitivo.  
+3. **Prevenir o clique:** Usar `e.preventDefault()` no `onClick` do `IconButton` é uma boa prática para garantir que, ao arrastar, a navegação do `<Link>` não seja acionada acidentalmente.
