@@ -181,7 +181,7 @@ export const SwapList = ({ initialItems }) => {
 };
 ```
 
-# Receita 3: Item com Alça de Arraste (Drag Handle) 🤏
+# Receita 2: Item com Alça de Arraste (Drag Handle) 🤏
 
 ## Quando usar
 Quando o nosso card precisa ser clicável (por exemplo, ser um link ou ter botões) **E também** ser arrastável na lista.
