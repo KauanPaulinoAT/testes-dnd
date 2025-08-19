@@ -12,7 +12,7 @@ export const SectionContainer = styled(Card)(({ theme }) => ({
   flexDirection: 'column',
   gap: '12px',
 
-  width: '100%',
+  width: '350px',
   padding: '32px',
 }))
 
