@@ -1,1 +1,4 @@
-export type Task = { id: string; content: string; };
+export interface Task {
+    id: string;
+    name: string;
+}
