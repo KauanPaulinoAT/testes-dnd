@@ -1,15 +1,13 @@
 import "./App.css"
-import { BasicSwapList } from "./components/Basic/basic"
-import { MachineList } from "./components/Machine/MachineList/MachineList"
-import { machinesMock } from "./mocks/machines.mock"
+import { GenericForm } from "./components/generic-form"
+import { ReactQueryProvider } from "./lib/react-query/provider"
 
 function App() {
 
   return (
-    <>
-      <MachineList machines={machinesMock}/>
-      {/* <BasicSwapList /> */}
-    </>
+    <ReactQueryProvider>
+      <GenericForm />
+    </ReactQueryProvider>
   )
 }
 
