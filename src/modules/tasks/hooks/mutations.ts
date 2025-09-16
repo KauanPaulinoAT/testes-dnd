@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createTask, updateTask, deleteTask } from '../services';
 import type { CreateTaskArgs, UpdateTaskArgs } from '../services/types';
 
-// Hook para criar task
 export const useCreateTask = () => {
   const queryClient = useQueryClient();
   
@@ -10,7 +9,6 @@ export const useCreateTask = () => {
     mutationKey: ['tasks', 'create'],
     mutationFn: (data: CreateTaskArgs) => createTask(data),
     onSuccess: () => {
-      // Invalidate and refetch tasks queries
       queryClient.invalidateQueries({ 
         predicate: (query) => query.queryKey.includes('tasks') 
       });
@@ -18,7 +16,7 @@ export const useCreateTask = () => {
   });
 };
 
-// Hook para atualizar task
+
 export const useUpdateTask = () => {
   const queryClient = useQueryClient();
   
@@ -34,7 +32,7 @@ export const useUpdateTask = () => {
   });
 };
 
-// Hook para deletar task
+
 export const useDeleteTask = () => {
   const queryClient = useQueryClient();
   

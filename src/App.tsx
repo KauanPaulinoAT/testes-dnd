@@ -1,12 +1,12 @@
 import "./App.css"
-import { GenericForm } from "./components/generic-form"
+import { ProductionForm } from "./components/generic-form/ProductionForm"
 import { ReactQueryProvider } from "./lib/react-query/provider"
 
 function App() {
 
   return (
     <ReactQueryProvider>
-      <GenericForm />
+      <ProductionForm />
     </ReactQueryProvider>
   )
 }
